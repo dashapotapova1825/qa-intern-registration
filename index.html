@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA Intern: форма регистрации</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fbf9ff;
+      --surface-strong: #f3edff;
+      --primary: #8f6bdc;
+      --primary-dark: #6240a8;
+      --primary-soft: #dfd3ff;
+      --text: #272334;
+      --muted: #6e687c;
+      --border: #e5dcf8;
+      --danger: #d94c75;
+      --success: #3e9a74;
+      --shadow: 0 18px 45px rgba(86, 56, 142, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(223, 211, 255, 0.5), transparent 34rem),
+        linear-gradient(180deg, #ffffff 0%, #fbf8ff 100%);
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 56px;
+    }
+
+    .hero {
+      display: block;
+      margin-bottom: 24px;
+    }
+
+    .hero-main,
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 34px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: var(--surface-strong);
+      z-index: 0;
+    }
+
+    .hero-main > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      width: fit-content;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin-top: 18px;
+      font-size: clamp(32px, 6vw, 60px);
+      letter-spacing: 0;
+    }
+
+    .hero-text {
+      max-width: 720px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 24px;
+    }
+
+    .form-card {
+      padding: 28px;
+    }
+
+    .form-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+
+    .form-title p,
+    .section-lead {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .status-chip {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f7f2ff;
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .password-field {
+      position: relative;
+    }
+
+    .password-field input {
+      padding-right: 52px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--primary-dark);
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .password-toggle:hover {
+      background: var(--surface-strong);
+      color: var(--primary);
+    }
+
+    .password-toggle svg {
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    label {
+      color: #40394f;
+      font-weight: 700;
+    }
+
+    .required {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="date"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(143, 107, 220, 0.14);
+    }
+
+    input.valid {
+      border-color: rgba(62, 154, 116, 0.55);
+      background: #fbfffd;
+    }
+
+    input.invalid {
+      border-color: rgba(217, 76, 117, 0.72);
+      background: #fff8fb;
+    }
+
+    .hint,
+    .error {
+      min-height: 18px;
+      font-size: 13px;
+    }
+
+    .hint {
+      color: var(--muted);
+    }
+
+    .error {
+      color: var(--danger);
+    }
+
+    .agreement {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    .agreement input {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+    }
+
+    .submit-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .submit-button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 20px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: var(--primary-dark);
+    }
+
+    .submit-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    .result {
+      min-height: 22px;
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 24px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list li {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      color: #40394f;
+    }
+
+    .marker {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .tip {
+      margin-top: 24px;
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #f4edff 0%, #ffffff 100%);
+      border: 1px solid var(--border);
+      color: #40394f;
+      font-weight: 800;
+    }
+
+    @media (max-width: 940px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .side-stack {
+        grid-row: auto;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .hero-main,
+      .card,
+      .form-card {
+        padding: 20px;
+        border-radius: 14px;
+      }
+
+      .form-title {
+        display: grid;
+      }
+
+      .status-chip {
+        width: fit-content;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .submit-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-main">
+        <span class="badge">QA Intern training</span>
+        <h1 id="page-title">Форма регистрации для тренировки</h1>
+        <p class="hero-text">
+          Учебная страница помогает стажеру QA потренироваться в составлении чек-листов,
+          тест-кейсов, тест-сьютов, баг-репортов и применении техник тест-дизайна.
+        </p>
+      </div>
+    </section>
+
+    <section class="layout">
+      <article class="card form-card" aria-labelledby="form-title">
+        <div class="form-title">
+          <div>
+            <h2 id="form-title">Форма регистрации</h2>
+            <p>Все поля обязательны. Кнопка должна становиться активной только при валидной форме.</p>
+          </div>
+          <span class="status-chip" id="formStatus">Форма не заполнена</span>
+        </div>
+
+        <form id="registrationForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="firstName">Имя <span class="required">*</span></label>
+              <input id="firstName" name="firstName" type="text" autocomplete="given-name" placeholder="Анна">
+              <span class="hint">От 2 до 50 символов, только буквы: кириллица и латиница.</span>
+              <span class="error" id="firstNameError"></span>
+            </div>
+
+            <div class="field">
+              <label for="lastName">Фамилия <span class="required">*</span></label>
+              <input id="lastName" name="lastName" type="text" autocomplete="family-name" placeholder="Иванова">
+              <span class="hint">От 2 до 50 символов, только буквы: кириллица и латиница.</span>
+              <span class="error" id="lastNameError"></span>
+            </div>
+
+            <div class="field full">
+              <label for="email">E-mail <span class="required">*</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="qa@example.ru">
+              <span class="hint">До 250 символов, один @, до @ и после @ только латиница.</span>
+              <span class="error" id="emailError"></span>
+            </div>
+
+            <div class="field">
+              <label for="password">Пароль <span class="required">*</span></label>
+              <div class="password-field">
+                <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Qa!23456">
+                <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Показать пароль" title="Показать пароль">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </button>
+              </div>
+              <span class="hint">8-32 символа, минимум цифра, спецсимвол и буква.</span>
+              <span class="error" id="passwordError"></span>
+            </div>
+
+            <div class="field">
+              <label for="repeatPassword">Повтор пароля <span class="required">*</span></label>
+              <div class="password-field">
+                <input id="repeatPassword" name="repeatPassword" type="password" autocomplete="new-password" placeholder="Повторите пароль">
+                <button class="password-toggle" type="button" data-toggle-password="repeatPassword" aria-label="Показать повтор пароля" title="Показать повтор пароля">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </button>
+              </div>
+              <span class="hint">Значение должно совпадать с паролем.</span>
+              <span class="error" id="repeatPasswordError"></span>
+            </div>
+
+            <div class="field">
+              <label for="phone">Телефон <span class="required">*</span></label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 999 123 45 67" maxlength="16">
+              <span class="hint">Маска: +7 XXX XXX XX XX.</span>
+              <span class="error" id="phoneError"></span>
+            </div>
+
+            <div class="field">
+              <label for="birthDate">Дата рождения <span class="required">*</span></label>
+              <input id="birthDate" name="birthDate" type="date">
+              <span class="hint">Регистрация доступна с 18 лет.</span>
+              <span class="error" id="birthDateError"></span>
+            </div>
+
+            <div class="field full">
+              <label class="agreement" for="agreement">
+                <input id="agreement" name="agreement" type="checkbox">
+                <span>Согласен с политикой обработки данных <span class="required">*</span></span>
+              </label>
+              <span class="error" id="agreementError"></span>
+            </div>
+          </div>
+
+          <div class="submit-row">
+            <button class="submit-button" id="submitButton" type="submit" disabled>Зарегистрироваться</button>
+            <span class="result" id="resultMessage" aria-live="polite"></span>
+          </div>
+        </form>
+      </article>
+
+      <aside class="side-stack">
+        <section class="card" aria-labelledby="requirements-title">
+          <h2 id="requirements-title">Требования</h2>
+          <p class="section-lead">Используй этот список как источник ожидаемого поведения.</p>
+          <ul class="list">
+            <li><span class="marker">1</span><span>Имя и фамилия: обязательные поля, 2-50 символов, только буквы кириллицы и латиницы.</span></li>
+            <li><span class="marker">2</span><span>E-mail: до 250 символов, один @, до @ и после @ только латиница.</span></li>
+            <li><span class="marker">3</span><span>Пароль: 8-32 символа, минимум одна цифра, спецсимвол и буква.</span></li>
+            <li><span class="marker">4</span><span>Повтор пароля должен совпадать с основным паролем.</span></li>
+            <li><span class="marker">5</span><span>Телефон строго по маске +7 XXX XXX XX XX.</span></li>
+            <li><span class="marker">6</span><span>Дата рождения: пользователь должен быть старше или равен 18 годам.</span></li>
+            <li><span class="marker">7</span><span>Согласие с политикой обработки данных обязательно.</span></li>
+          </ul>
+        </section>
+      </aside>
+    </section>
+    <section class="tip">
+      Подсказка: сначала изучи требования, потом составляй проверки, и только после этого тестируй форму.
+    </section>
+  </main>
+
+  <script>
+    // Учебная форма валидирует поля по требованиям, указанным на странице.
+    const form = document.querySelector("#registrationForm");
+    const fields = {
+      firstName: document.querySelector("#firstName"),
+      lastName: document.querySelector("#lastName"),
+      email: document.querySelector("#email"),
+      password: document.querySelector("#password"),
+      repeatPassword: document.querySelector("#repeatPassword"),
+      phone: document.querySelector("#phone"),
+      birthDate: document.querySelector("#birthDate"),
+      agreement: document.querySelector("#agreement")
+    };
+
+    const errors = {
+      firstName: document.querySelector("#firstNameError"),
+      lastName: document.querySelector("#lastNameError"),
+      email: document.querySelector("#emailError"),
+      password: document.querySelector("#passwordError"),
+      repeatPassword: document.querySelector("#repeatPasswordError"),
+      phone: document.querySelector("#phoneError"),
+      birthDate: document.querySelector("#birthDateError"),
+      agreement: document.querySelector("#agreementError")
+    };
+
+    const submitButton = document.querySelector("#submitButton");
+    const resultMessage = document.querySelector("#resultMessage");
+    const formStatus = document.querySelector("#formStatus");
+
+    function showValidationState(input, isValid) {
+      input.classList.toggle("valid", isValid);
+      input.classList.toggle("invalid", !isValid && input.value.trim().length > 0);
+    }
+
+    function getAge(dateValue) {
+      if (!dateValue) {
+        return 0;
+      }
+
+      const today = new Date();
+      const birthday = new Date(dateValue);
+      let age = today.getFullYear() - birthday.getFullYear();
+      const monthDiff = today.getMonth() - birthday.getMonth();
+
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthday.getDate())) {
+        age -= 1;
+      }
+
+      return age;
+    }
+
+    function formatPhone(value) {
+      const digits = value.replace(/\D/g, "").replace(/^7?/, "");
+      const limited = digits.slice(0, 10);
+      const parts = [];
+
+      if (limited.length > 0) {
+        parts.push(limited.slice(0, 3));
+      }
+
+      if (limited.length > 3) {
+        parts.push(limited.slice(3, 6));
+      }
+
+      if (limited.length > 6) {
+        parts.push(limited.slice(6, 8));
+      }
+
+      if (limited.length > 8) {
+        parts.push(limited.slice(8, 10));
+      }
+
+      return limited.length ? `+7 ${parts.join(" ")}` : "";
+    }
+
+    function validateForm() {
+      const namePattern = /^[А-Яа-яЁёA-Za-z]+$/;
+      const emailPattern = /^[a-z]+@[a-z.-]+$/i;
+      const password = fields.password.value;
+
+      const firstName = fields.firstName.value.trim();
+      const firstNameValid = namePattern.test(firstName) && firstName.length >= 2 && firstName.length <= 50;
+      errors.firstName.textContent = firstNameValid ? "" : "Введите имя от 2 до 50 символов, только буквами.";
+      showValidationState(fields.firstName, firstNameValid);
+
+      const lastName = fields.lastName.value.trim();
+      const lastNameValid = namePattern.test(lastName) && lastName.length >= 2 && lastName.length <= 50;
+      errors.lastName.textContent = lastNameValid ? "" : "Введите фамилию от 2 до 50 символов, только буквами.";
+      showValidationState(fields.lastName, lastNameValid);
+
+      const email = fields.email.value.trim();
+      const emailValid = emailPattern.test(email)
+        && email.length <= 250
+        && email.split("@").length === 2;
+      errors.email.textContent = emailValid ? "" : "Введите e-mail до 250 символов с одним символом @.";
+      showValidationState(fields.email, emailValid);
+
+      const passwordValid = password.length >= 8
+        && password.length <= 32
+        && /[0-9]/.test(password)
+        && /[A-Za-zА-Яа-яЁё]/.test(password)
+        && /[^A-Za-zА-Яа-яЁё0-9]/.test(password);
+      errors.password.textContent = passwordValid ? "" : "Пароль должен быть 8-32 символа и содержать букву, цифру и спецсимвол.";
+      showValidationState(fields.password, passwordValid);
+
+      const repeatPasswordValid = fields.repeatPassword.value.length > 0 && fields.repeatPassword.value === password;
+      errors.repeatPassword.textContent = repeatPasswordValid ? "" : "Пароли должны совпадать.";
+      showValidationState(fields.repeatPassword, repeatPasswordValid);
+
+      const phoneDigits = fields.phone.value.replace(/\D/g, "");
+      const phoneValid = phoneDigits.length === 11 && phoneDigits.startsWith("7");
+      errors.phone.textContent = phoneValid ? "" : "Введите телефон в формате +7 XXX XXX XX XX.";
+      showValidationState(fields.phone, phoneValid);
+
+      const birthDateValid = fields.birthDate.value !== "" && getAge(fields.birthDate.value) >= 18;
+      errors.birthDate.textContent = birthDateValid ? "" : "Регистрация доступна только совершеннолетним пользователям.";
+      showValidationState(fields.birthDate, birthDateValid);
+
+      const agreementValid = fields.agreement.checked;
+      errors.agreement.textContent = agreementValid ? "" : "Подтвердите согласие с политикой обработки данных.";
+
+      const formIsValid = firstNameValid
+        && lastNameValid
+        && emailValid
+        && passwordValid
+        && repeatPasswordValid
+        && phoneValid
+        && birthDateValid
+        && agreementValid;
+
+      submitButton.disabled = !formIsValid;
+      formStatus.textContent = formIsValid ? "Можно отправлять" : "Форма не заполнена";
+      resultMessage.textContent = "";
+
+      return formIsValid;
+    }
+
+    fields.phone.addEventListener("input", () => {
+      fields.phone.value = formatPhone(fields.phone.value);
+      validateForm();
+    });
+
+    Object.values(fields).forEach((field) => {
+      if (field !== fields.phone) {
+        field.addEventListener("input", validateForm);
+        field.addEventListener("change", validateForm);
+      }
+    });
+
+    document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = document.querySelector(`#${button.dataset.togglePassword}`);
+        const shouldShow = input.type === "password";
+
+        input.type = shouldShow ? "text" : "password";
+        button.setAttribute("aria-label", shouldShow ? "Скрыть пароль" : "Показать пароль");
+        button.setAttribute("title", shouldShow ? "Скрыть пароль" : "Показать пароль");
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (validateForm()) {
+        resultMessage.textContent = "Регистрация успешно отправлена.";
+      } else {
+        resultMessage.textContent = "";
+      }
+    });
+  </script>
+</body>
+</html>
